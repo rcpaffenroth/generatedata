@@ -6,7 +6,11 @@ import numpy as np
 import pytest
 import pandas as pd
 
-@pytest.mark.parametrize("name", ["MNIST", "MNIST1D", "regression_line", "regression_circle", 
+# Every test here either builds all datasets (via the generatedata_local_data
+# fixture) or downloads from DATA_URL.
+pytestmark = pytest.mark.slow
+
+@pytest.mark.parametrize("name", ["MNIST", "MNIST1D", "regression_line", "regression_circle",
                                   "EMlocalization", "LunarLander", "MassSpec"])
 def test_load_data_as_xy_local(generatedata_local_data, name):
     # Only run if dataset is available locally
@@ -29,9 +33,11 @@ def test_data_names_local(generatedata_local_data):
 def test_load_data_local(generatedata_local_data):
     print(load_data.load_data('MNIST', local=True))
 
+@pytest.mark.network
 def test_data_names_remote():
     print(load_data.data_names(local=False))
 
+@pytest.mark.network
 def test_load_data_remote():
     print(load_data.load_data('MNIST', local=False))
 

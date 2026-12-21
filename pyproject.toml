@@ -42,9 +42,17 @@ dev = [
 
 [tool.pytest.ini_options]
 minversion = "6.0"
-addopts = "--nbmake"
+# Default `uv run pytest` is the fast subset: no network, no building the full
+# dataset collection, no notebooks.  Full suite (what CI runs):
+#   uv run pytest -m "" --nbmake
+# A later -m on the command line overrides the one here.
+addopts = "-m 'not slow and not network'"
 testpaths = [
     "tests",
+]
+markers = [
+    "slow: builds or reads the full dataset collection, or downloads large files",
+    "network: needs internet access",
 ]
 
 [build-system]
