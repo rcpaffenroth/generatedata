@@ -1,3 +1,7 @@
+## [v0.5.2] - 2026-12-21
+### Changed
+- Fifxed tag sync
+
 ## [v0.5.1] - 2026-12-21
 ### Changed
 - Fifxed tag sync

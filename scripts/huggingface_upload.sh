@@ -90,8 +90,7 @@ cat <<EOF
 Done.  The Hub side of $tag is published.  To finish the release, give the
 release heading in CHANGELOG.md the name [$tag] and today's date, then:
 
-  git add generatedata/config.py scripts/hf_dataset_card.md CHANGELOG.md
-  git commit -m "Release $tag"
+  git commit -a -m "Release $tag"
   git tag -a $tag -m "Release $tag"
   git push
   git push origin $tag
