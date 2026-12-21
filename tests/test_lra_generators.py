@@ -239,7 +239,7 @@ class TestToyBW:
         assert np.allclose(np.unique(features), [0.1, 0.9])
 
 
-lass TestText:
+class TestText:
     def test_generate(self, tmp_path):
         generate_lra_text(tmp_path, num_points=NUM_POINTS, seq_length=256)
         start_df, target_df, info = _check_dataset_files(

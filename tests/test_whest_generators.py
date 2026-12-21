@@ -401,6 +401,10 @@ class TestSweepDriver:
         assert (tmp_path / "whest_w4_d2_xl_weights.npy").exists()
 
 
+# generatedata_local_data runs generate_all: every dataset, including this
+# whest rung (~8 min CPU-only) and the MNIST/CIFAR downloads.
+@pytest.mark.slow
+@pytest.mark.network
 class TestCoreDataset:
     """The one rung a plain generate_all produces."""
 
