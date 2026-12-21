@@ -5,7 +5,10 @@ import numpy as np
 import pandas as pd
 from generatedata import load_data, save_data
 import pathlib
+import pytest
 
+@pytest.mark.slow
+@pytest.mark.network
 def test_load_data_returns_dict():
     # Create a dummy DataFrame and save as parquet
     df_dir = pathlib.Path('tests/data')
