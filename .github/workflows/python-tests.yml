@@ -20,4 +20,4 @@ jobs:
       - name: Install dependencies
         run: uv sync --group dev
       - name: Run Tests
-        run: uv run pytest 
+        run: uv run pytest -m "" --nbmake
