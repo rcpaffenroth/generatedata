@@ -60,7 +60,7 @@ Datasets for the ARC White-Box Estimation Challenge 2026: given **only the weigh
 
 a *deterministic* function of `W` alone — the input distribution is integrated out. One row is one random network: the features are its weight tensor, the labels are the mean activations.
 
-Ten datasets span width 8–256 and depth 8–32, four of them carrying the **officially published competition networks** with ground truth at 1e9 samples per network. Only `whest_w8_d8` is built by default; the rest are opt-in (`--whest` / `--whest-xl`).
+Ten datasets span width 8–256 and depth 8–32, four of them carrying the **officially published competition networks** with ground truth at 1e9 samples per network. All ten are in the remote snapshot. When generating locally, only `whest_w8_d8` is built by default; the rest are opt-in (`--whest` / `--whest-xl`).
 
 | dataset | width | depth | networks | size | labels from |
 | --- | --- | --- | --- | --- | --- |
@@ -166,32 +166,32 @@ Key points:
 
 ### Loading LRA Datasets
 
-LRA datasets follow the same API as all other datasets. They are especially well suited for the sequence loading API. Note that they are not yet part of the published remote snapshot, so these examples pass `local=True` (see [Local vs Remote Data](#local-vs-remote-data)):
+LRA datasets follow the same API as all other datasets. They are especially well suited for the sequence loading API. These examples read the remote snapshot; pass `local=True` to read datasets you generated yourself (see [Local vs Remote Data](#local-vs-remote-data)):
 
 ```python
 from generatedata.load_data import load_data_as_sequence, load_data_as_xy_onehot
 
 # ListOps: one token per timestep
-X_seq, labels = load_data_as_sequence('lra_listops', step_size=1, local=True)
+X_seq, labels = load_data_as_sequence('lra_listops', step_size=1)
 # X_seq shape: (10000, 2048, 11)  — 1 token + 10 label dims per step
 
 # Tokens only, without the broadcast labels
-X_seq, labels = load_data_as_sequence('lra_listops', step_size=1, local=True,
+X_seq, labels = load_data_as_sequence('lra_listops', step_size=1,
                                       label_every_step=False)
 # X_seq shape: (10000, 2048, 1)
 
 # Pathfinder: one row of pixels per timestep
-X_seq, labels = load_data_as_sequence('lra_pathfinder', step_size=32, local=True,
+X_seq, labels = load_data_as_sequence('lra_pathfinder', step_size=32,
                                       label_every_step=False)
 # X_seq shape: (10000, 32, 32)
 
 # LRA datasets record a `default_step_size`, so step_size may be omitted
-X_seq, labels = load_data_as_sequence('lra_image', local=True)
+X_seq, labels = load_data_as_sequence('lra_image')
 # X_seq shape: (10000, 1024, 11)  — default_step_size=1
 
 # Or load as flat features / one-hot labels.  This emits a UserWarning for
 # sequence datasets, since it returns padded fixed-size rows.
-X, Y = load_data_as_xy_onehot('lra_image', local=True)
+X, Y = load_data_as_xy_onehot('lra_image')
 # X shape: (10000, 1024), Y shape: (10000, 10)
 ```
 
@@ -199,23 +199,23 @@ X, Y = load_data_as_xy_onehot('lra_image', local=True)
 
 The whest datasets are reachable **only** through `load_data_as_sequence` — they have
 no flat DataFrame form, and `load_data` / `load_data_as_xy` raise a `ValueError`
-saying so. They are not in the published remote snapshot yet, so pass `local=True`:
+saying so:
 
 ```python
 from generatedata.load_data import load_data_as_sequence
 
 # One weight matrix per timestep, in layer order.  The recorded default_step_size
 # is width**2, so step_size may be omitted.
-W_seq, F = load_data_as_sequence('whest_w256_d32', local=True)
+W_seq, F = load_data_as_sequence('whest_w256_d32')
 # W_seq: (11, 32, 65536) float32 memmap    F: (11, 256) final-layer means
 W = W_seq.reshape(-1, 32, 256, 256)          # (nets, depth, width, width)
 
 # `part` selects the label block: the cheap UT baseline, or the per-layer stack
-_, ut_fixed = load_data_as_sequence('whest_w256_d32', local=True, part='start')
+_, ut_fixed = load_data_as_sequence('whest_w256_d32', part='start')
 residual = F - ut_fixed                       # R(W) = F - UT_fixed(W)
 ```
 
-Local arrays are **memory-mapped**, so that costs no RAM until you index into
+Arrays are **memory-mapped** (remote ones once downloaded), so that costs no RAM until you index into
 `W_seq`; call `np.asarray(W_seq)` if you want it resident. The layer-ordered view is
 the natural input for a recurrent model of the layer dynamics: the forward pass is a
 product of random matrices acting on a distribution, and `F` is a functional of its
@@ -259,35 +259,18 @@ data = load_data.load_data('MNIST', local=True)
 data = load_data.load_data('MNIST', local=False)
 ```
 
-### Storage backends
+### Remote storage
 
-Remote data comes from one of two places, chosen by the `GENERATEDATA_BACKEND`
-environment variable. The API is identical either way — no function takes a
-backend argument, and neither backend requires an account or a token.
+Remote data comes from the HuggingFace Hub repo
+[`rcpaffenroth/generatedata`](https://huggingface.co/datasets/rcpaffenroth/generatedata),
+pinned to the commit in `config.HF_REVISION`. It is public, so no account or
+token is needed. Requesting an unavailable name raises `ValueError` listing what
+is available.
 
-```bash
-uv run pytest                              # http: the WPI web page (default)
-GENERATEDATA_BACKEND=hf uv run pytest      # hf:   the HuggingFace Hub
-```
-
-| | `http` (default) | `hf` |
-| --- | --- | --- |
-| location | `config.DATA_URL`, a date-stamped directory | [`rcpaffenroth/generatedata`](https://huggingface.co/datasets/rcpaffenroth/generatedata), pinned to `config.HF_REVISION` |
-| datasets | 422 — the full `all=True` sweep | 27 — whatever was last uploaded from `data/processed/` |
-| `whest_*` (`.npy`) | absent | present |
-| `lra_*`, KMNIST | absent | present |
-
-The Hub is where this is heading; HTTP is the default until the Hub repo holds
-the full sweep. **The two are not the same collection** — only 17 datasets are
-common to both — so `data_names()` returns a different list depending on the
-backend. Requesting an unavailable name raises `ValueError` listing what is
-available.
-
-Both snapshots are content-immutable (a commit hash and a date-stamped directory
-each promise their bytes never change), so files are cached on local disk after
-the first fetch — the Hub under `~/.cache/huggingface`, the web page under
-`~/.cache/generatedata`. That is also why remote `.npy` datasets are
-memory-mapped: a 91 MB whest weight array costs no RAM until rows are touched.
+A commit hash promises its bytes never change, so files are cached on local disk
+(under `~/.cache/huggingface`) after the first fetch. That is also why remote
+`.npy` datasets are memory-mapped: a 91 MB whest weight array costs no RAM until
+rows are touched.
 
 Note that the generators are **not seeded**, so regenerating a dataset produces
 different numbers than any existing snapshot. Snapshots are reproducible; the
@@ -334,7 +317,7 @@ All datasets follow a consistent format:
 generatedata/
 ├── generatedata/           # Main library code
 │   ├── load_data.py       # Data loading (flat, X/Y, sequence)
-│   ├── backend.py         # Where files live: local dir, HF Hub, or web page
+│   ├── backend.py         # Where files live: local dir or HF Hub
 │   ├── save_data.py       # Data saving utilities
 │   ├── data_generators.py # Core dataset generators + transforms
 │   ├── lra_generators.py  # Long Range Arena (LRA) benchmark generators
@@ -343,7 +326,7 @@ generatedata/
 │   ├── StartTargetData.py # PyTorch dataset class
 │   ├── df_to_tensor.py    # DataFrame to tensor conversion
 │   ├── plot_2D_start_end.py # Plotting helper for 2D start/target pairs
-│   └── config.py          # Configuration (data URL, etc.)
+│   └── config.py          # The pinned HuggingFace Hub snapshot
 ├── scripts/               # Data generation scripts
 ├── notebooks/             # Example notebooks
 ├── tests/                 # Test suite
@@ -457,17 +440,6 @@ uploading a few datasets today and the full `generate_all(..., all=True)` sweep
 later is the same command twice. The upload is **additive**: files on the Hub
 with no local counterpart are left alone, so a half-generated `data/processed/`
 can never delete a published dataset.
-
-#### Copying Data to HTTP-Served Directory (deprecated)
-
-The original backend, kept until the Hub repo reaches parity:
-
-```bash
-cd scripts
-./copy_data_to_http.sh
-```
-
-The script takes no arguments and is specific to the author's WPI hosting setup. It mounts the HTTP directory with `rcp drive mount -d html`, copies everything in `data/processed/` into a new timestamped directory under `~/mnt/html/public_html/data/generatedata/`, and then rewrites the `DATA_URL` line of `generatedata/config.py` so that it points at the new snapshot. It uses paths relative to `scripts/`, so run it from that directory.
 
 ### Example Notebooks
 

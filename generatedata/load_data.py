@@ -5,7 +5,7 @@ import random
 import warnings
 import numpy as np
 
-# Where the files come from -- a local directory, the Hub, or a web page -- is
+# Where the files come from -- a local directory or the Hub -- is
 # entirely `backend`'s business.  It hands back a local path; everything below
 # just reads paths, and so contains no local-vs-remote branch anywhere.
 from generatedata.backend import fetch
@@ -40,7 +40,7 @@ def _load_npy_array(
 
     The file is memory-mapped, so a dataset of hundreds of megabytes costs no RAM
     until rows are actually touched.  Call ``np.asarray`` on the result if you
-    want it resident.  This holds for remote datasets too, because every backend
+    want it resident.  This holds for remote datasets too, because `backend.fetch`
     puts the bytes on local disk before returning.
     """
     return np.load(fetch(f"{name}_{array}.npy", local, data_dir), mmap_mode="r")

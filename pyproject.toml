@@ -1,6 +1,10 @@
 [project]
 name = "generatedata"
-version = "0.5.0"
+# Deliberately not maintained: releases are git tags (v0.5.0, ...), and projects
+# that depend on this one pin a tag or branch, which their uv.lock records along
+# with the exact commit.  The packaging standard requires *some* version, so this
+# placeholder says where to look.  Do not "fix" it by bumping it.
+version = "0.0.0+see.git.tag"
 description = "Library of code to generate synthetic data for testing and benchmarking machine learning algorithms in a consistent dynamical systems setting."
 authors = [{name = "Randy Paffenroth", email = "rcpaffenroth@wpi.edu"}]
 license = {text = "BSD 3-Clause License"}

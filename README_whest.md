@@ -120,28 +120,28 @@ initialisation rescaling revives it.
 
 The whest family is reachable **only** through `load_data_as_sequence`. It has no
 flat DataFrame form: `load_data` and `load_data_as_xy` raise a `ValueError` naming
-the function to use instead. Nothing is in the remote snapshot yet, so pass
-`local=True`.
+the function to use instead. These examples read the remote snapshot; pass
+`local=True` to read datasets you generated yourself.
 
 ```python
 from generatedata.load_data import load_data_as_sequence
 
 # One weight matrix per timestep, in layer order.  default_step_size is width**2,
 # so step_size can be omitted.
-W_seq, F = load_data_as_sequence('whest_w256_d32', local=True)
+W_seq, F = load_data_as_sequence('whest_w256_d32')
 # W_seq : (11, 32, 65536) float32 memmap
 # F     : (11, 256)       ground-truth final-layer means
 
 W = W_seq.reshape(-1, 32, 256, 256)      # (nets, depth, width, width)
 ```
 
-Local arrays are **memory-mapped**, so that costs no RAM until you index into it —
+Arrays are **memory-mapped** (remote ones once downloaded), so that costs no RAM until you index into it —
 important for the 471 MB rungs. Call `np.asarray(W_seq)` if you want it resident.
 
 ### The cheap baseline and the residual
 
 ```python
-_, ut_fixed = load_data_as_sequence('whest_w256_d32', local=True, part='start')
+_, ut_fixed = load_data_as_sequence('whest_w256_d32', part='start')
 residual = F - ut_fixed          # R(W) = F(W) - UT_fixed(W)
 ```
 
@@ -160,7 +160,7 @@ the baseline is a well-posed regression problem, not a variance-reduction proble
 ### Per-layer means
 
 ```python
-_, all_layers = load_data_as_sequence('whest_w256_d32', local=True, part='all_layers')
+_, all_layers = load_data_as_sequence('whest_w256_d32', part='all_layers')
 # (11, 32, 256);  all_layers[:, -1] is exactly F
 ```
 
@@ -187,7 +187,7 @@ class WhestDataset(torch.utils.data.Dataset):
     """Weights in, final-layer means out.  Rows page in from the memmap on demand."""
 
     def __init__(self, name, part='target'):
-        self.W_seq, self.y = load_data_as_sequence(name, local=True, part=part)
+        self.W_seq, self.y = load_data_as_sequence(name, part=part)
         info_dim = int(round(self.W_seq.shape[2] ** 0.5))
         self.shape = (self.W_seq.shape[1], info_dim, info_dim)   # (depth, width, width)
 
@@ -216,7 +216,7 @@ targets flatters by about three orders of magnitude.
 import numpy as np
 from generatedata.load_data import load_data_as_sequence
 
-W_seq, F = load_data_as_sequence('whest_w256_d32_xl', local=True)
+W_seq, F = load_data_as_sequence('whest_w256_d32_xl')
 W = np.asarray(W_seq).reshape(-1, 32, 256, 256)
 
 pred = my_estimator(W)                            # (nets, 256)

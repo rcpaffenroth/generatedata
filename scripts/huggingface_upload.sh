@@ -52,4 +52,4 @@ sed -i "s|^HF_REVISION = .*|HF_REVISION = '$sha'  # tag $tag|" "$config_py"
 
 echo
 echo "Done.  Try it with:"
-echo "  GENERATEDATA_BACKEND=hf uv run python -c \"from generatedata import load_data; print(load_data.data_names())\""
+echo "  uv run python -c \"from generatedata import load_data; print(load_data.data_names())\""
