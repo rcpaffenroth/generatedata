@@ -9,4 +9,4 @@ snapshot citable, and what lets `backend.py` cache it on disk forever.
 # pushes a date-stamped tag naming the same commit for humans reading the repo
 # history.
 HF_REPO_ID = 'rcpaffenroth/generatedata'
-HF_REVISION = '251469953ae7e6cc50dccd9b9e952c5c2fc35426'  # tag v20260811_170337
+HF_REVISION = 'be61caa23d5f19af2a48792f25c64b12200b0ef3'  # tag v0.5.0

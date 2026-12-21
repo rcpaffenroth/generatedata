@@ -52,7 +52,7 @@ RAM until rows are touched.
 
 ## Versioning
 
-Current snapshot: `v20260811_170337`.
+Current snapshot: `v0.5.0`, read by generatedata `v0.5.0`.
 
 Each upload is a commit, tagged with the name of the `generatedata` release that
 reads it: snapshot `v0.5.0` is the data that library release `v0.5.0` loads. The

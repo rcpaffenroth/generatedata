@@ -39,10 +39,6 @@ if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
     echo "Refusing: tag must look like v0.5.0, got '$tag'." >&2
     exit 1
 fi
-if git -C "$repo_root" rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
-    echo "Refusing: git tag $tag already exists, so that release is already made." >&2
-    exit 1
-fi
 if uv run python -c "
 import sys
 from huggingface_hub import HfApi
