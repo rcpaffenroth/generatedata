@@ -429,10 +429,15 @@ To publish everything in `data/processed/` as a new snapshot:
 ./scripts/huggingface_upload.sh
 ```
 
-It takes no arguments and works from any directory. It creates the dataset repo
-if needed, uploads the dataset card and `data/processed/`, pushes a date-stamped
-tag, and rewrites the `HF_REVISION` line of `generatedata/config.py` with the
-resulting commit hash. Writing needs a token, read from `$HF_TOKEN` or
+It works from any directory and first asks for a release tag such as `v0.5.0`.
+It refuses to upload anything if the tag is not of the form `vX.Y.Z` or already
+exists in git or on the Hub. It then creates the dataset repo if needed, writes
+the tag into the dataset card (`scripts/hf_dataset_card.md`, rewritten in place),
+uploads the card and `data/processed/`, tags the Hub commit, and rewrites the
+`HF_REVISION` line of `generatedata/config.py` with its hash. Finally it prints
+the git commands to commit those two files and tag the release with the same
+name. The git tag comes last because it has to go on the commit that contains
+the new `config.py`. Writing needs a token, read from `$HF_TOKEN` or
 `do_not_commit/huggingface_token`; reading never does.
 
 Re-run it freely — `hf upload` hashes each file and skips unchanged ones, so

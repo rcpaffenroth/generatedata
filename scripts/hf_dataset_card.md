@@ -52,9 +52,13 @@ RAM until rows are touched.
 
 ## Versioning
 
-Each upload is a commit, tagged `vYYYYMMDD_HHMMSS`. The library pins a commit
-hash in `generatedata/config.py`, so a given release of the library always reads
-exactly the same bytes. Older snapshots stay reachable by their hash or tag.
+Current snapshot: `v20260811_170337`.
+
+Each upload is a commit, tagged with the name of the `generatedata` release that
+reads it: snapshot `v0.5.0` is the data that library release `v0.5.0` loads. The
+library pins the commit hash in `generatedata/config.py`, so a given release
+always reads exactly the same bytes. Snapshots uploaded before v0.5.0 are tagged
+`vYYYYMMDD_HHMMSS` instead. Older snapshots stay reachable by their hash or tag.
 
 ## Provenance and licensing
 

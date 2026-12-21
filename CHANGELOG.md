@@ -1,5 +1,4 @@
-## [v0.5.0] - 2026-08-11
-
+## [v0.5.0] - 2026-12-21
 ### Changed
 - **Remote data now comes from the HuggingFace Hub**, at
   [`rcpaffenroth/generatedata`](https://huggingface.co/datasets/rcpaffenroth/generatedata)
@@ -25,15 +24,19 @@
   sources (local directory, Hub).  Because the answer is always a local path,
   `load_data.py` no longer contains a single local-vs-remote branch; the four
   `if local:` blocks it used to carry are gone.
-- `scripts/huggingface_upload.sh` — uploads `data/processed/` to the Hub, pushes a
-  date-stamped tag, and rewrites `HF_REVISION` in `config.py` to the resulting
-  commit hash.  Re-runnable and additive: `hf upload` skips unchanged files, and
+- `scripts/huggingface_upload.sh` — asks for a release tag (`vX.Y.Z`), refuses
+  one that already exists in git or on the Hub, uploads `data/processed/` to the
+  Hub under that tag, writes it into the dataset card, rewrites `HF_REVISION` in
+  `config.py` to the resulting commit hash, and prints the git commands that
+  finish the release.  Re-runnable and additive: `hf upload` skips unchanged files, and
   files on the Hub with no local counterpart are never deleted, so a
   half-generated `data/processed/` cannot destroy a published dataset.
 - `scripts/hf_dataset_card.md` — the Hub repo's README, kept under version
   control here because `data/processed/` is generated and gitignored.
 - `tests/test_backend.py` — checks that the Hub pin is present, that remote files
   land on local disk, and that remote `.npy` datasets come back memory-mapped.
+- Dependency on `huggingface-hub[cli]`: the library downloads through it, and the
+  upload script uses its `hf` command.
 
 ### Removed
 - **The HTTP backend** (the date-stamped snapshot on the WPI web page at
@@ -46,11 +49,12 @@
 - The generators are **not reproducible across runs**: `generate_circle` and its
   neighbours call `np.random.uniform` with no seed, and `seed` appears once in all
   of `data_generators.py`.  Verified by hashing: `circle_start.parquet`,
-  `circle_target.parquet` and `MNIST_start.parquet` from the Hub match
-  `data/processed` exactly and differ from the old WPI snapshot entirely.  So
-  anyone who loaded data in v0.4.x gets different numbers for the same dataset
-  name in v0.5.0, and regenerating will differ again; cross-snapshot value
-  equality is not a property the storage layer can supply.
+  `circle_target.parquet` and `MNIST_start.parquet` on the Hub differ entirely
+  from the old WPI snapshot, and the circle files from a fresh `generate_all`
+  differ from the Hub's.  So anyone who loaded data in v0.4.x gets different
+  numbers for the same dataset name in v0.5.0, and regenerating will differ
+  again; cross-snapshot value equality is not a property the storage layer can
+  supply.
 
 ## [v0.4.4] - 2026-07-28
 
