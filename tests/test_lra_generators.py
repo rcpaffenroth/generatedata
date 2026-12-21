@@ -182,7 +182,6 @@ class TestImage:
         assert all(0 <= l < 10 for l in labels)
 
 
-<<<<<<< HEAD
 class TestImageMNIST:
     def test_generate(self, tmp_path):
         generate_lra_image_mnist(tmp_path, num_points=NUM_POINTS)
@@ -240,12 +239,7 @@ class TestToyBW:
         assert np.allclose(np.unique(features), [0.1, 0.9])
 
 
-=======
-# Downloads the IMDB train and test parquets on first run.
-@pytest.mark.slow
-@pytest.mark.network
->>>>>>> main
-class TestText:
+lass TestText:
     def test_generate(self, tmp_path):
         generate_lra_text(tmp_path, num_points=NUM_POINTS, seq_length=256)
         start_df, target_df, info = _check_dataset_files(
