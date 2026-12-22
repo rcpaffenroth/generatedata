@@ -13,7 +13,6 @@ import numpy as np
 
 from generatedata import backend, config, load_data
 
-
 def test_config_pins_the_hub_snapshot():
     # The pin must survive whatever the upload script does to config.py.
     assert isinstance(config.HF_REPO_ID, str) and "/" in config.HF_REPO_ID

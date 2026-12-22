@@ -1,10 +1,14 @@
+## [v0.5.3] - 2026-12-22
+### Changed
+- better huggingface script 
+
 ## [v0.5.2] - 2026-12-21
 ### Changed
-- Fifxed tag sync
+- Fixed tag sync
 
 ## [v0.5.1] - 2026-12-21
 ### Changed
-- Fifxed tag sync
+- Fixed tag sync
 
 ## [v0.5.0] - 2026-12-21
 ### Changed
