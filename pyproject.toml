@@ -1,6 +1,10 @@
 [project]
 name = "generatedata"
-version = "0.4.3"
+# Deliberately not maintained: releases are git tags (v0.5.0, ...), and projects
+# that depend on this one pin a tag or branch, which their uv.lock records along
+# with the exact commit.  The packaging standard requires *some* version, so this
+# placeholder says where to look.  Do not "fix" it by bumping it.
+version = "0.0.0+see.git.tag"
 description = "Library of code to generate synthetic data for testing and benchmarking machine learning algorithms in a consistent dynamical systems setting."
 authors = [{name = "Randy Paffenroth", email = "rcpaffenroth@wpi.edu"}]
 license = {text = "BSD 3-Clause License"}
@@ -25,6 +29,7 @@ dependencies = [
     "ipympl>=0.9,<1",
     "jupyterlab>=4.3,<5",
     "scikit-learn>=1.6,<2",
+    "huggingface-hub[cli]>=1.27.0",
 ]
 
 [dependency-groups]
@@ -37,9 +42,17 @@ dev = [
 
 [tool.pytest.ini_options]
 minversion = "6.0"
-addopts = "--nbmake"
+# Default `uv run pytest` is the fast subset: no network, no building the full
+# dataset collection, no notebooks.  Full suite (what CI runs):
+#   uv run pytest -m "" --nbmake
+# A later -m on the command line overrides the one here.
+addopts = "-m 'not slow and not network'"
 testpaths = [
     "tests",
+]
+markers = [
+    "slow: builds or reads the full dataset collection, or downloads large files",
+    "network: needs internet access",
 ]
 
 [build-system]
